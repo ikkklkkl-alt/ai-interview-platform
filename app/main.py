@@ -1,7 +1,7 @@
 from typing import Annotated
 from fastapi import FastAPI,Query,HTTPException,UploadFile
 
-from pydantic import BaseModel,Field,ValidationError,field_validator
+from pydantic import BaseModel,Field,ValidationError,field_validator,model_validator
 from scripts.structured_question import InterviewQuestion,parse_question_content
 from app.resume_text import decode_resume_text
 
@@ -22,7 +22,11 @@ from app.question_generation import (
 from pathlib import Path
 from fastapi.responses import FileResponse
 
+from contextlib import closing
+from app.answer_store import init_db,save_round
+
 import json
+import sqlite3
 
 app = FastAPI()
 
@@ -110,3 +114,32 @@ def generate_interview_questions(payload: QuestionGenerationRequest):
             status_code=503,
             detail="面试题生成暂时不可用，请稍后重试",
         ) from None
+
+class RoundAnswer(BaseModel):
+    question: str = Field(min_length=1)
+    answer: str
+
+class SaveRoundRequest(BaseModel):
+    answers: list[RoundAnswer] = Field(min_length=3,max_length=3)
+
+    @model_validator(mode="after")
+
+    def require_answer(self):
+        if not any(item.answer.strip() for item in self.answers):
+            raise ValueError("请至少回答一道题再保存")
+
+        return self
+
+class SavedRound(BaseModel):
+    round_id: int
+    saved_at: str
+
+DB_PATH = Path(__file__).resolve().parent.parent / "interviews.sqlite3"
+
+@app.post("/rounds",response_model=SavedRound,status_code=201)
+def create_round(payload: SaveRoundRequest):
+    answers = payload.model_dump()["answers"]
+    with closing(sqlite3.connect(DB_PATH)) as db:
+        init_db(db)
+
+        return save_round(db,answers)
