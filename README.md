@@ -23,8 +23,9 @@
 - [Day 16](docs/day-16.md) 已完成并推送（`79f85ea`）。可以跳题或改写回答，预览时按题目顺序显示，空白回答标为“未作答”。草稿保留在当前页面，换题后清空。
 - [Day 17](docs/day-17.md) 已完成并推送（`034f4fe`）。保存一轮作答会返回轮次编号和 UTC 保存时间，重新打开数据库后可按编号取回按题号排列的原题与回答。
 - Day 18 已完成保存作答接口。`POST /rounds` 接收三道题和对应回答，至少答一题即可保存。成功返回 HTTP 201、轮次编号和 UTC 保存时间。已通过 Swagger 提交并从 SQLite 查回原文。
+- [Day 19](docs/day-19.md) 已完成首页保存作答。点击保存时读取三道题的当前答案，保存成功后显示轮次编号和时间。预览后改写的第二题已从 SQLite 查回。
 
-今天的练习见 [Day 18 任务单](docs/day-18.md)。回顾之前的内容可阅读 [Day 1](docs/day-01.md)、[Day 2](docs/day-02.md)、[Day 3](docs/day-03.md)、[Day 4](docs/day-04.md)、[Day 5](docs/day-05.md)、[Day 6](docs/day-06.md)、[Day 7](docs/day-07.md)、[Day 8](docs/day-08.md)、[Day 9](docs/day-09.md)、[Day 10](docs/day-10.md)、[Day 11](docs/day-11.md)、[Day 12](docs/day-12.md) 和 [Day 13](docs/day-13.md)。
+今天的练习见 [Day 19 任务单](docs/day-19.md)。回顾昨天的接口设计可阅读 [Day 18](docs/day-18.md)。回顾之前的内容可阅读 [Day 1](docs/day-01.md)、[Day 2](docs/day-02.md)、[Day 3](docs/day-03.md)、[Day 4](docs/day-04.md)、[Day 5](docs/day-05.md)、[Day 6](docs/day-06.md)、[Day 7](docs/day-07.md)、[Day 8](docs/day-08.md)、[Day 9](docs/day-09.md)、[Day 10](docs/day-10.md)、[Day 11](docs/day-11.md)、[Day 12](docs/day-12.md) 和 [Day 13](docs/day-13.md)。
 
 ## 第一版范围
 

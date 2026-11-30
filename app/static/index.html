@@ -17,6 +17,8 @@
         <button type="button" id="generate-button" disabled>生成面试题</button>
         <pre id="questions"></pre>
         <button type="button" id="preview-button" disabled>预览作答</button>
+        <button type="button" id="save-button" disabled>保存作答</button>
+        <p id="save-status" role="status"></p>
         <pre id="answer-preview"></pre>
     </main>
     <script>
@@ -130,6 +132,7 @@
         const confirmButton = document.getElementById("confirm-button");
         const generateButton = document.getElementById("generate-button");
         const previewButton = document.getElementById("preview-button");
+        const saveButton = document.getElementById("save-button");
 
         previewButton.addEventListener("click",function() {
             const blocks = [];
@@ -141,6 +144,47 @@
                 blocks.push(item.question + "\n回答：" + answer);
             }
             document.getElementById("answer-preview").textContent = blocks.join("\n\n");
+        });
+
+        saveButton.addEventListener("click",async function() {
+            const answers = collectAnswers();
+            const status = document.getElementById("save-status");
+            const hasAnswer = answers.some(item => item.answer.trim() !== "");
+
+            if (!hasAnswer) {
+                status.textContent = "请至少回答一道题再保存";
+                return;
+            }
+
+            saveButton.disabled = true;
+            status.textContent = "正在保存...";
+
+            const firstInput = document.querySelector("#questions textarea")
+
+            try {
+            const response = await fetch("/rounds",{
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({answers: answers})
+            });
+            if (!response.ok) {
+                if (!firstInput.isConnected) return;
+                status.textContent = `HTTP ${response.status}`;
+                return;
+            }
+            const data = await response.json();
+            if (!firstInput.isConnected) return;
+            status.textContent = `第 ${data.round_id}轮已保存,保存时间：${data.saved_at}`;
+            } catch {
+                if (firstInput.isConnected) {
+                    status.textContent = "未能确认保存结果，请检查网络";
+                }
+            } finally {
+                if (firstInput.isConnected) {
+                    saveButton.disabled = false;
+                }
+            }
+
         });
 
         confirmButton.addEventListener("click",confirmProfile);
@@ -168,6 +212,7 @@
                 questionsArea.append(createAnswerField(item),"\n\n");
             }
             previewButton.disabled = false;
+            saveButton.disabled = false;
             } catch {
                 if (body.profile === confirmedProfile) {
                     document.getElementById("questions").textContent = "未能取得题目，请稍后重试";
@@ -181,7 +226,9 @@
 
         function clearPreview() {
             previewButton.disabled = true;
+            saveButton.disabled = true;
             document.getElementById("answer-preview").textContent = "";
+            document.getElementById("save-status").textContent = "";
         }
 
         function clearConfirmation() {
