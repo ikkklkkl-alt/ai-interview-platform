@@ -38,3 +38,14 @@ def load_round(db,round_id):
         ORDER BY question_no
     """
     return db.execute(sql,(round_id,)).fetchall()
+
+def load_saved_at(db,round_id):
+    sql = """
+        SELECT saved_at FROM rounds
+        WHERE round_id = ?"""
+
+    row = db.execute(sql,(round_id,)).fetchone()
+
+    if row is None:
+        return None
+    return row[0]

@@ -23,7 +23,7 @@ from pathlib import Path
 from fastapi.responses import FileResponse
 
 from contextlib import closing
-from app.answer_store import init_db,save_round
+from app.answer_store import init_db,save_round,load_saved_at,load_round
 
 import json
 import sqlite3
@@ -119,6 +119,9 @@ class RoundAnswer(BaseModel):
     question: str = Field(min_length=1)
     answer: str
 
+class NumberedAnswer(RoundAnswer):
+    question_no: int
+
 class SaveRoundRequest(BaseModel):
     answers: list[RoundAnswer] = Field(min_length=3,max_length=3)
 
@@ -134,6 +137,9 @@ class SavedRound(BaseModel):
     round_id: int
     saved_at: str
 
+class RoundDetail(SavedRound):
+    answers: list[NumberedAnswer]
+
 DB_PATH = Path(__file__).resolve().parent.parent / "interviews.sqlite3"
 
 @app.post("/rounds",response_model=SavedRound,status_code=201)
@@ -143,3 +149,18 @@ def create_round(payload: SaveRoundRequest):
         init_db(db)
 
         return save_round(db,answers)
+
+@app.get("/rounds/{round_id}",response_model=RoundDetail)
+def get_round(round_id: int):
+    with closing(sqlite3.connect(DB_PATH)) as db:
+        init_db(db)
+        saved_at = load_saved_at(db,round_id)
+        if saved_at is None:
+            raise HTTPException(status_code=404,detail="轮次不存在")
+        rows = load_round(db,round_id)
+        answers = []
+        for question_no,question,answer in rows:
+            item = NumberedAnswer(question_no=question_no,question=question,answer=answer)
+            answers.append(item)
+
+        return RoundDetail(round_id=round_id,saved_at=saved_at,answers=answers)
